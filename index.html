@@ -2,45 +2,36 @@
 <html>
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Star Ferry Time Portal - Sailor AR</title>
-    <!-- A-Frame Library -->
+    <title>Star Ferry Time Portal - Multi Scan</title>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <!-- MindAR Image Tracking Engine -->
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-    
     <style>
       body { margin: 0; overflow: hidden; font-family: sans-serif; }
-      #ui-container {
+      
+      /* Active Target Title Banner */
+      #target-title {
         position: fixed;
-        bottom: 20px;
+        top: 20px;
         left: 50%;
         transform: translateX(-50%);
         z-index: 999;
-        display: flex;
-        gap: 10px;
-      }
-      .ar-btn {
-        background: #004d30; /* Star Ferry Green */
-        color: white;
+        background: rgba(0, 77, 48, 0.9); /* Star Ferry Green */
+        color: #ffffff;
         border: 2px solid #d4af37; /* Brass accent */
-        padding: 10px 16px;
-        border-radius: 20px;
+        padding: 10px 24px;
+        border-radius: 25px;
         font-weight: bold;
-        font-size: 14px;
-        cursor: pointer;
+        font-size: 16px;
+        text-align: center;
+        box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+        display: none; /* Hidden until a target is detected */
       }
     </style>
   </head>
   <body>
-    <!-- UI Controls for Uniform Timeline Toggling -->
-    <div id="ui-container">
-      <button class="ar-btn" onclick="setEra('1912')">1912 Uniform</button>
-      <button class="ar-btn" onclick="setEra('1960')">1960 Uniform</button>
-      <button class="ar-btn" onclick="setEra('modern')">Modern Attire</button>
-    </div>
+    <!-- Persistent Title Banner -->
+    <div id="target-title">Scanning...</div>
 
-    <!-- MindAR Scene Setup -->
-    <!-- Replace 'targets.mind' with your compiled MindAR image target file -->
     <a-scene 
       mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiLoading: yes; uiError: yes; uiScanning: yes;" 
       color-space="sRGB" 
@@ -49,54 +40,58 @@
       device-orientation-permission-ui="enabled: false">
       
       <a-assets>
-        <!-- 3D Sailor Model (glTF / GLB Format, capped under 10MB) -->
-        <a-asset-item id="sailorModel" src="./sailor_avatar.glb"></a-asset-item>
+        <a-asset-item id="boatModel" src="./sailor_avatar.glb"></a-asset-item>
+        <img id="oldHarbourImg" src="./old_harbour.jpg">
       </a-assets>
 
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-      <!-- AR Target Anchor (Index 0 corresponds to the sailor pin/badge image) -->
-      <a-entity mindar-image-target="targetIndex: 0">
-        <!-- 3D Avatar Container -->
+      <!-- TARGET 0: Sailor Target -->
+      <a-entity id="target-sailor" mindar-image-target="targetIndex: 0">
         <a-gltf-model 
-          id="sailor-entity"
-          src="#sailorModel" 
-          position="0 -0.5 0" 
-          scale="0.5 0.5 0.5" 
-          rotation="0 0 0"
-          animation-mixer>
+          src="#boatModel" 
+          position="0 -0.2 0" 
+          scale="0.2 0.2 0.2" 
+          rotation="0 90 0">
         </a-gltf-model>
+      </a-entity>
 
-        <!-- Annotations & Interactive Hotspot -->
+      <!-- TARGET 1: Harbour View Target -->
+      <a-entity id="target-harbour" mindar-image-target="targetIndex: 1">
         <a-plane 
-          position="0 0.8 0" 
+          src="#oldHarbourImg" 
+          position="0 0 0" 
+          height="0.75" 
           width="1.2" 
-          height="0.4" 
-          color="#004d30" 
-          opacity="0.85">
-          <a-text 
-            id="era-text"
-            value="Star Ferry Sailor (Modern)\nKnotting: Bowline Technique" 
-            align="center" 
-            color="#FFFFFF" 
-            width="2">
-          </a-text>
+          rotation="0 0 0"
+          opacity="0.95">
         </a-plane>
       </a-entity>
-    </scene>
+
+    </a-scene>
 
     <script>
-      function setEra(era) {
-        const textEntity = document.querySelector('#era-text');
-        if (era === '1912') {
-          textEntity.setAttribute('value', '1898-1912 Era\nTraditional Parsee / Early Colonial Uniform');
-          // Add custom texture or GLB model swapped logic here
-        } else if (era === '1960') {
-          textEntity.setAttribute('value', '1960s Post-War Era\nVintage Khaki & Steamship Attire');
-        } else {
-          textEntity.setAttribute('value', 'Modern Era\nClassic White & Navy Star Ferry Uniform');
-        }
-      }
+      const titleBanner = document.getElementById('target-title');
+      const targetSailor = document.getElementById('target-sailor');
+      const targetHarbour = document.getElementById('target-harbour');
+
+      // Detect Sailor Target
+      targetSailor.addEventListener("targetFound", () => {
+        titleBanner.innerText = "Star Ferry Sailor";
+        titleBanner.style.display = "block";
+      });
+      targetSailor.addEventListener("targetLost", () => {
+        titleBanner.style.display = "none";
+      });
+
+      // Detect Harbour Target
+      targetHarbour.addEventListener("targetFound", () => {
+        titleBanner.innerText = "Modern Victoria Harbour";
+        titleBanner.style.display = "block";
+      });
+      targetHarbour.addEventListener("targetLost", () => {
+        titleBanner.style.display = "none";
+      });
     </script>
   </body>
 </html>
