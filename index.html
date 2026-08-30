@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Ferry Time Portal - Sailor AR</title>
+    <!-- A-Frame Library -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <!-- MindAR Image Tracking Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    
+    <style>
+      body { margin: 0; overflow: hidden; font-family: sans-serif; }
+      #ui-container {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999;
+        display: flex;
+        gap: 10px;
+      }
+      .ar-btn {
+        background: #004d30; /* Star Ferry Green */
+        color: white;
+        border: 2px solid #d4af37; /* Brass accent */
+        padding: 10px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 14px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- UI Controls for Uniform Timeline Toggling -->
+    <div id="ui-container">
+      <button class="ar-btn" onclick="setEra('1912')">1912 Uniform</button>
+      <button class="ar-btn" onclick="setEra('1960')">1960 Uniform</button>
+      <button class="ar-btn" onclick="setEra('modern')">Modern Attire</button>
+    </div>
+
+    <!-- MindAR Scene Setup -->
+    <!-- Replace 'targets.mind' with your compiled MindAR image target file -->
+    <a-scene 
+      mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiLoading: yes; uiError: yes; uiScanning: yes;" 
+      color-space="sRGB" 
+      renderer="colorManagement: true, physicallyCorrectLights" 
+      vr-mode-ui="enabled: false" 
+      device-orientation-permission-ui="enabled: false">
+      
+      <a-assets>
+        <!-- 3D Sailor Model (glTF / GLB Format, capped under 10MB) -->
+        <a-asset-item id="sailorModel" src="./sailor_avatar.glb"></a-asset-item>
+      </a-assets>
+
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <!-- AR Target Anchor (Index 0 corresponds to the sailor pin/badge image) -->
+      <a-entity mindar-image-target="targetIndex: 0">
+        <!-- 3D Avatar Container -->
+        <a-gltf-model 
+          id="sailor-entity"
+          src="#sailorModel" 
+          position="0 -0.5 0" 
+          scale="0.5 0.5 0.5" 
+          rotation="0 0 0"
+          animation-mixer>
+        </a-gltf-model>
+
+        <!-- Annotations & Interactive Hotspot -->
+        <a-plane 
+          position="0 0.8 0" 
+          width="1.2" 
+          height="0.4" 
+          color="#004d30" 
+          opacity="0.85">
+          <a-text 
+            id="era-text"
+            value="Star Ferry Sailor (Modern)\nKnotting: Bowline Technique" 
+            align="center" 
+            color="#FFFFFF" 
+            width="2">
+          </a-text>
+        </a-plane>
+      </a-entity>
+    </scene>
+
+    <script>
+      function setEra(era) {
+        const textEntity = document.querySelector('#era-text');
+        if (era === '1912') {
+          textEntity.setAttribute('value', '1898-1912 Era\nTraditional Parsee / Early Colonial Uniform');
+          // Add custom texture or GLB model swapped logic here
+        } else if (era === '1960') {
+          textEntity.setAttribute('value', '1960s Post-War Era\nVintage Khaki & Steamship Attire');
+        } else {
+          textEntity.setAttribute('value', 'Modern Era\nClassic White & Navy Star Ferry Uniform');
+        }
+      }
+    </script>
+  </body>
+</html>
